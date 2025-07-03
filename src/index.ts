@@ -47,7 +47,7 @@ async function main(): Promise<void> {
     console.log('  $ cfman deploy --account myaccount --env production');
     console.log('  $ cfman status');
     console.log();
-    console.log('For more information, visit: https://github.com/username/cfman');
+    console.log('For more information, visit: https://github.com/novincode/cfman');
   });
 
   // Handle no arguments - show helpful info

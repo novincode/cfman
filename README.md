@@ -3,7 +3,7 @@
 > A beautiful CLI tool to manage multiple Cloudflare accounts and deploy Workers with ease
 
 [![NPM version](https://img.shields.io/npm/v/cfman.svg)](https://www.npmjs.com/package/cfman)
-[![License](https://img.shields.io/npm/l/cfman.svg)](https://github.com/username/cfman/blob/main/LICENSE)
+[![License](https://img.shields.io/npm/l/cfman.svg)](https://github.com/novincode/cfman/blob/main/LICENSE)
 
 ## ✨ Features
 
@@ -129,7 +129,7 @@ cfman deploy --account client-b --env staging
 
 ```bash
 # Clone the repository
-git clone https://github.com/username/cfman.git
+git clone https://github.com/novincode/cfman.git
 cd cfman
 
 # Install dependencies
@@ -174,7 +174,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## 📄 License
 
-MIT © [Shayan Moradi](https://github.com/username)
+MIT © [Shayan Moradi](https://github.com/novincode)
 
 ## 🙏 Acknowledgments
 
@@ -184,8 +184,8 @@ MIT © [Shayan Moradi](https://github.com/username)
 ---
 
 <p align="center">
-  <a href="https://github.com/username/cfman">⭐ Star on GitHub</a> •
+  <a href="https://github.com/novincode/cfman">⭐ Star on GitHub</a> •
   <a href="https://www.npmjs.com/package/cfman">📦 View on NPM</a> •
-  <a href="https://github.com/username/cfman/issues">🐛 Report Bug</a> •
-  <a href="https://github.com/username/cfman/discussions">💬 Discussions</a>
+  <a href="https://github.com/novincode/cfman/issues">🐛 Report Bug</a> •
+  <a href="https://github.com/novincode/cfman/discussions">💬 Discussions</a>
 </p>
