@@ -10,8 +10,9 @@ import {
   deployWithWrangler,
   checkWranglerInstalled,
   getWranglerAuthStatus,
-  isWranglerProject,
-  showWranglerProjectHelp
+  detectDeploymentType,
+  isProjectDirectory,
+  showProjectHelp
 } from '../utils/shell';
 
 /**
@@ -19,16 +20,18 @@ import {
  */
 export function createDeployCommand(): Command {
   const deployCmd = new Command('deploy')
-    .description('Deploy using Wrangler with the specified account')
+    .description('Deploy using Wrangler with the specified account (Workers or Pages)')
     .option('-a, --account <name>', 'Account name to use for deployment')
     .option('-e, --env <environment>', 'Environment to deploy to (e.g., staging, production)')
+    .option('--pages', 'Deploy as Cloudflare Pages (default: auto-detect)')
+    .option('--workers', 'Deploy as Cloudflare Workers (default: auto-detect)')
     .option('--dry-run', 'Show what would be deployed without actually deploying')
     .allowUnknownOption(true) // Allow passing through extra Wrangler options
     .action(async (options, command) => {
       // Get extra arguments that weren't parsed by commander
       const extraArgs = command.args || [];
       
-      await handleDeploy(options.account, options.env, options.dryRun, extraArgs);
+      await handleDeploy(options.account, options.env, options.dryRun, extraArgs, options.pages, options.workers);
     });
 
   return deployCmd;
@@ -41,13 +44,18 @@ async function handleDeploy(
   accountArg?: string,
   env?: string,
   dryRun?: boolean,
-  extraArgs: string[] = []
+  extraArgs: string[] = [],
+  forcePagesMode?: boolean,
+  forceWorkersMode?: boolean
 ): Promise<void> {
   try {
-    // First, check if we're in a Wrangler project
-    const isProject = await isWranglerProject();
+    // Detect deployment type (Pages vs Workers)
+    const deploymentType = await detectDeploymentType(forcePagesMode, forceWorkersMode);
+    
+    // First, check if we're in a project directory
+    const isProject = await isProjectDirectory(deploymentType);
     if (!isProject) {
-      showWranglerProjectHelp();
+      showProjectHelp(deploymentType);
       process.exit(1);
     }
 
@@ -145,6 +153,7 @@ async function handleDeploy(
     // Show deployment summary
     console.log();
     console.log(chalk.bold('🚀 Deployment Summary:'));
+    console.log(`  Type: ${chalk.cyan(deploymentType === 'pages' ? 'Cloudflare Pages' : 'Cloudflare Workers')}`);
     if (accountName && token) {
       console.log(`  Account: ${chalk.cyan(accountName)}`);
     } else {
@@ -168,8 +177,22 @@ async function handleDeploy(
     // If dry run, just show what would be executed
     if (dryRun) {
       console.log(chalk.yellow('🔍 Dry run - would execute:'));
-      const command = ['wrangler', 'deploy'];
-      if (env) command.push('--env', env);
+      const command = ['wrangler'];
+      
+      if (deploymentType === 'pages') {
+        command.push('pages', 'deploy');
+        // For Pages, typically we deploy a build directory
+        if (!extraArgs.some(arg => !arg.startsWith('--'))) {
+          // No directory specified, add common defaults
+          command.push('out'); // Next.js default output directory
+        }
+      } else {
+        command.push('deploy');
+      }
+      
+      if (env && deploymentType !== 'pages') {
+        command.push('--env', env);
+      }
       command.push(...extraArgs);
       console.log(chalk.dim(`  ${command.join(' ')}`));
       if (accountName && token) {
@@ -180,7 +203,7 @@ async function handleDeploy(
 
     // Execute the deployment
     if (accountName && token) {
-      const result = await deployWithWrangler(accountName, token, env, extraArgs);
+      const result = await deployWithWrangler(accountName, token, env, extraArgs, deploymentType);
       if (!result.success) {
         console.error(chalk.red('❌ Deployment failed'));
         if (result.error) {
@@ -190,13 +213,23 @@ async function handleDeploy(
       }
     } else {
       // Use Wrangler's default authentication
-      console.log(chalk.blue('🌐 Deploying with Wrangler default authentication...'));
+      const authType = deploymentType === 'pages' ? 'Pages' : 'Workers';
+      console.log(chalk.blue(`🌐 Deploying ${authType} with Wrangler default authentication...`));
       
       // Import execa here to avoid circular dependencies
       const { execa } = await import('execa');
       
-      const deployCommand = ['deploy'];
-      if (env) deployCommand.push('--env', env);
+      const deployCommand = [];
+      if (deploymentType === 'pages') {
+        deployCommand.push('pages', 'deploy');
+        // For Pages, add output directory if not specified
+        if (!extraArgs.some(arg => !arg.startsWith('--'))) {
+          deployCommand.push('out'); // Default for Next.js
+        }
+      } else {
+        deployCommand.push('deploy');
+        if (env) deployCommand.push('--env', env);
+      }
       deployCommand.push(...extraArgs);
       
       try {
@@ -204,7 +237,7 @@ async function handleDeploy(
           stdio: 'inherit',
           timeout: 300000, // 5 minutes
         });
-        console.log(chalk.green('\n🎉 Successfully deployed using Wrangler default authentication'));
+        console.log(chalk.green(`\n🎉 Successfully deployed ${authType} using Wrangler default authentication`));
       } catch (error) {
         console.error(chalk.red('❌ Deployment failed'));
         process.exit(1);
