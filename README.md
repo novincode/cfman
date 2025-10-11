@@ -4,6 +4,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/cfman.svg)](https://www.npmjs.com/package/cfman)
 [![License](https://img.shields.io/npm/l/cfman.svg)](https://github.com/novincode/cfman/blob/main/LICENSE)
+[![Package Provenance](https://img.shields.io/badge/provenance-verified-success)](https://www.npmjs.com/package/cfman)
 
 ## ✨ Features
 
@@ -179,9 +180,11 @@ npm publish
 
 ## 🔒 Security
 
-- API tokens are stored locally with secure file permissions (600)
-- Tokens are never logged, printed, or transmitted
-- Each account's token is isolated and encrypted at rest by the OS
+- **🛡️ Package Provenance**: Published with cryptographic verification linking npm package to GitHub source code
+- **🔐 Secure Token Storage**: API tokens stored locally with secure file permissions (600)
+- **👁️ Privacy**: Tokens are never logged, printed, or transmitted
+- **🔒 OS-Level Encryption**: Each account's token is isolated and encrypted at rest by the OS
+- **✅ Supply Chain Security**: Verifiable build process through GitHub Actions and npm attestations
 - Compatible with existing Wrangler authentication methods
 
 ## 🤝 Contributing

@@ -1,0 +1,46 @@
+name: Publish to npm with Provenance
+
+on:
+  push:
+    tags:
+      - 'v*' # Triggers when you push a tag like v0.3.1, v1.0.0, etc.
+
+permissions:
+  contents: read
+  id-token: write # Required for provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # 1. Check out the code
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      # 2. Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org/'
+      
+      # 3. Setup pnpm (since you use it)
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.7.1
+      
+      # 4. Install dependencies
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      
+      # 5. Build the project
+      - name: Build
+        run: pnpm build
+      
+      # 6. Publish to npm with provenance
+      - name: Publish to npm
+        run: pnpm publish --no-git-checks --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

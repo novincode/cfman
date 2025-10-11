@@ -1,0 +1,38 @@
+name: Security Issue
+description: Report a security vulnerability
+labels: [security]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## ⚠️ Security Issue
+        
+        Thank you for helping keep cfman secure!
+        
+        **Please do not disclose security vulnerabilities publicly.**
+        
+        For sensitive security issues, please email: shayan@novincode.com
+        
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Describe the security issue
+    validations:
+      required: true
+      
+  - type: textarea
+    id: impact
+    attributes:
+      label: Potential Impact
+      description: What could an attacker do with this vulnerability?
+    validations:
+      required: true
+      
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: How can we verify this issue?
+    validations:
+      required: true
